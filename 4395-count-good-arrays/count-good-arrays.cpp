@@ -1,27 +1,31 @@
 class Solution {
 public:
-    const int MOD = 1e9 + 7;
+    int countGoodArrays(vector<int>& arr) {
+        const int MOD = 1e9 + 7;
+        int n = arr.size();
+        vector<vector<int>> dp(n + 1, vector<int>(101, 0));
 
-    long long solver(vector<int>& arr, int ind, int prev, vector<vector<int>>& dp) {
-        if (ind == arr.size()) return 1;
-        if (dp[ind][prev] != -1) return dp[ind][prev];
+        // Base case: ind == n -> return 1 for all prev
+        for (int prev = 1; prev <= 100; prev++) {
+            dp[n][prev] = 1;
+        }
 
-        long long ways = 0;
-        for (int i = prev - 1; i <= prev + 1; i++) {
-            if (i >= 1 && i <= arr[ind]) {
-                ways = (ways + solver(arr, ind + 1, i, dp)) % MOD;
+        // Fill backwards: ind from n - 1 down to 1
+        for (int ind = n - 1; ind >= 1; ind--) {
+            for (int prev = 1; prev <= 100; prev++) {
+                long long ways = 0;
+                for (int i = prev - 1; i <= prev + 1; i++) {
+                    if (i >= 1 && i <= arr[ind]) {
+                        ways = (ways + dp[ind + 1][i]) % MOD;
+                    }
+                }
+                dp[ind][prev] = ways;
             }
         }
-        return dp[ind][prev] = ways;
-    }
 
-    int countGoodArrays(vector<int>& arr) {
-        int n = arr.size();
-        vector<vector<int>> dp(n, vector<int>(101, -1));
         long long ans = 0;
-
         for (int val = 1; val <= arr[0]; val++) {
-            ans = (ans + solver(arr, 1, val, dp)) % MOD;
+            ans = (ans + dp[1][val]) % MOD;
         }
         return ans;
     }
